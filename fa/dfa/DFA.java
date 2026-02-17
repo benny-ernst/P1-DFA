@@ -19,23 +19,24 @@ public class DFA implements DFAInterface{
         this.q = new HashSet<>();
         this.sigma = new HashSet<>();
         this.delta = new HashMap<>();
-        this.q0 = null;
+        q0 = new DFAState(null);
         this.f = new HashSet<>();
     }
 
     @Override
     public boolean addTransition(String fromState, String toState, char onSymb) {
-        if (!q.contains(fromState) || !q.contains(toState)) {
+        State from = getState(fromState);
+        State to = getState(toState);
+
+        if (from == null || to == null) {
             return false;
         }
         if (!sigma.contains(onSymb)) {
             return false;
         }
 
-        Map<Character, State> value = new HashMap<>();
-        value.put(onSymb, getState(toState));
-
-        delta.put(getState(fromState), value);
+        delta.putIfAbsent(from, new HashMap<>());
+        delta.get(from).put(onSymb, to);
 
         return true;
 
@@ -85,9 +86,10 @@ public class DFA implements DFAInterface{
 
     @Override
     public boolean addState(String name) {
-        if (Objects.equals(getState(name).toString(), name)) {
+        if (getState(name) != null) {
             return false;
         } else {
+            q.add(new DFAState(name));
             return true;
         }
     }
@@ -105,11 +107,11 @@ public class DFA implements DFAInterface{
     @Override
     public boolean setStart(String name) {
         State state = getState(name);
-        if (state != null) {
-            q0 = state;
-            return true;
+        if (state == null) {
+            return false;
         }
-        return false;
+        q0 = state;
+        return true;
     }
 
     @Override
@@ -136,16 +138,18 @@ public class DFA implements DFAInterface{
                 return false;
             }
 
-            State nextState = delta.get(current.getName()).get(c);
-            // current.getName() = q0 (string) -> a
-            // Map<State, Map<Character, State>>
-            // a -> 1 --> b
-            // delta.get(current.getName()) --->  Map<Character, State>
+            Map<Character, State> transitions = delta.get(current);
 
-            current = nextState;
+            if (transitions == null) {
+                return false;
+            }
+
+            State nextState = transitions.get(c);
+
             if (current == null) {
                 return false;
             }
+            current = nextState;
         }
 
 

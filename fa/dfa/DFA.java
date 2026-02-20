@@ -16,11 +16,11 @@ public class DFA implements DFAInterface{
      * Initializes a new empty DFA
      */
     public DFA() {
-        this.q = new HashSet<>();
-        this.sigma = new HashSet<>();
-        this.delta = new HashMap<>();
+        this.q = new LinkedHashSet<>();
+        this.sigma = new LinkedHashSet<>();
+        this.delta = new LinkedHashMap<>();
         q0 = new DFAState(null);
-        this.f = new HashSet<>();
+        this.f = new LinkedHashSet<>();
     }
 
     @Override
@@ -197,8 +197,7 @@ public class DFA implements DFAInterface{
         StringBuilder s = new StringBuilder();
         Iterator<State> qIter = q.iterator();
         Iterator<Character> sigmaIter = sigma.iterator();
-        // TODO: fix implementation
-//        Iterator<Character, State>
+        Iterator<State>  fIter = f.iterator();
 
         s.append("Q = { ");
         while(qIter.hasNext()) {
@@ -211,18 +210,32 @@ public class DFA implements DFAInterface{
         }
         s.append("}\ndelta = \n");
 
+        s.append("\t");
+        sigmaIter = sigma.iterator();
+        while(sigmaIter.hasNext()) {
+            s.append(sigmaIter.next() + "\t");
+        }
+        s.append("\n");
+
+        qIter = q.iterator();
+        while (qIter.hasNext()) {
+            State current = qIter.next();
+            s.append(current + "\t");
+            Map<Character, State> innerMap = delta.get(current);
+            for (Character key : sigma) {
+                s.append(innerMap.get(key) + "\t");
+            }
+            s.append("\n");
+        }
+
+        s.append("q0 = " + q0 + "\n");
+
+        s.append("F = { ");
+        while(fIter.hasNext()) {
+            s.append(fIter.next() + " ");
+        }
+        s.append("}\n");
+
         return s.toString();
     }
 }
-
-// System.out.println("   0 1");
-// System.out.println(" a a a");
-// System.out.println(" b a b");
-
-/** System.out.print("\t\t\t");
- * while(iter.hasNext()) {
- *  System.out.print(iter.next() + "\t");
- * }
- *
- */
-
